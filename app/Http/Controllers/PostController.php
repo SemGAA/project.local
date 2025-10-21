@@ -11,9 +11,15 @@ class PostController extends Controller
 {
     public function index()
     {
-        $posts = Auth::user()->is_admin 
-            ? Post::with(['author', 'category'])->latest()->get()
-            : Post::with(['author', 'category'])->where('author_id', Auth::id())->latest()->get();
+        // Для админа показываем все посты, для пользователя - только свои
+        if (Auth::user()->is_admin) {
+            $posts = Post::with(['author', 'category'])->latest()->get();
+        } else {
+            $posts = Post::with(['author', 'category'])
+                        ->where('author_id', Auth::id())
+                        ->latest()
+                        ->get();
+        }
         
         return view('dashboard.posts.index', compact('posts'));
     }
@@ -31,11 +37,12 @@ class PostController extends Controller
             'content' => ['required', 'string'],
             'summary' => ['nullable', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
-            'featured_image' => ['nullable', 'string'],
-            'is_published' => ['boolean'],
+            'featured_image' => ['nullable', 'url'],
+            'is_published' => ['sometimes', 'boolean'],
         ]);
 
         $validated['author_id'] = Auth::id();
+        $validated['is_published'] = $request->boolean('is_published');
         $validated['published_at'] = $request->boolean('is_published') ? now() : null;
 
         Post::create($validated);
@@ -46,6 +53,7 @@ class PostController extends Controller
 
     public function edit(Post $post)
     {
+        // Проверяем права доступа
         if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
             session()->flash('alert', 'У вас нет прав для редактирования этого поста');
             return back();
@@ -57,6 +65,7 @@ class PostController extends Controller
 
     public function update(Request $request, Post $post)
     {
+        // Проверяем права доступа
         if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
             session()->flash('alert', 'У вас нет прав для редактирования этого поста');
             return back();
@@ -67,10 +76,11 @@ class PostController extends Controller
             'content' => ['required', 'string'],
             'summary' => ['nullable', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
-            'featured_image' => ['nullable', 'string'],
-            'is_published' => ['boolean'],
+            'featured_image' => ['nullable', 'url'],
+            'is_published' => ['sometimes', 'boolean'],
         ]);
 
+        $validated['is_published'] = $request->boolean('is_published');
         if ($request->boolean('is_published') && !$post->is_published) {
             $validated['published_at'] = now();
         }
@@ -83,6 +93,7 @@ class PostController extends Controller
 
     public function destroy(Post $post)
     {
+        // Проверяем права доступа
         if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
             session()->flash('alert', 'У вас нет прав для удаления этого поста');
             return back();

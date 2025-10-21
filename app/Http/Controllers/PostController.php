@@ -5,21 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
     public function index()
     {
-        if (Auth::user()->is_admin) {
-            $posts = Post::with(['user', 'category'])->latest()->get();
-        } else {
-            $posts = Post::with(['user', 'category'])
-                        ->where('user_id', Auth::id())
-                        ->latest()
-                        ->get();
-        }
+        $posts = Auth::user()->is_admin 
+            ? Post::with(['author', 'category'])->latest()->get()
+            : Post::with(['author', 'category'])->where('author_id', Auth::id())->latest()->get();
         
         return view('dashboard.posts.index', compact('posts'));
     }
@@ -35,25 +29,26 @@ class PostController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'excerpt' => ['nullable', 'string'],
+            'summary' => ['nullable', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
-            'is_published' => ['boolean']
+            'featured_image' => ['nullable', 'string'],
+            'is_published' => ['boolean'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
-        $validated['user_id'] = Auth::id();
-        $validated['published_at'] = $validated['is_published'] ? now() : null;
+        $validated['author_id'] = Auth::id();
+        $validated['published_at'] = $request->boolean('is_published') ? now() : null;
 
         Post::create($validated);
 
         session()->flash('ok', 'Пост успешно создан');
-        return to_route('dashboard.posts.index');
+        return redirect()->route('dashboard.posts.index');
     }
 
     public function edit(Post $post)
     {
-        if (!$post->isOwner(Auth::user()) && !Auth::user()->is_admin) {
-            abort(403);
+        if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
+            session()->flash('alert', 'У вас нет прав для редактирования этого поста');
+            return back();
         }
 
         $categories = Category::all();
@@ -62,37 +57,39 @@ class PostController extends Controller
 
     public function update(Request $request, Post $post)
     {
-        if (!$post->isOwner(Auth::user()) && !Auth::user()->is_admin) {
-            abort(403);
+        if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
+            session()->flash('alert', 'У вас нет прав для редактирования этого поста');
+            return back();
         }
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'excerpt' => ['nullable', 'string'],
+            'summary' => ['nullable', 'string'],
             'category_id' => ['required', 'exists:categories,id'],
-            'is_published' => ['boolean']
+            'featured_image' => ['nullable', 'string'],
+            'is_published' => ['boolean'],
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']);
-        if ($validated['is_published'] && !$post->is_published) {
+        if ($request->boolean('is_published') && !$post->is_published) {
             $validated['published_at'] = now();
         }
 
         $post->update($validated);
 
         session()->flash('ok', 'Пост успешно обновлен');
-        return to_route('dashboard.posts.index');
+        return redirect()->route('dashboard.posts.index');
     }
 
     public function destroy(Post $post)
     {
-        if (!$post->isOwner(Auth::user()) && !Auth::user()->is_admin) {
-            abort(403);
+        if (!$post->belongsToUser(Auth::user()) && !Auth::user()->is_admin) {
+            session()->flash('alert', 'У вас нет прав для удаления этого поста');
+            return back();
         }
 
         $post->delete();
         session()->flash('ok', 'Пост успешно удален');
-        return back();
+        return redirect()->route('dashboard.posts.index');
     }
 }

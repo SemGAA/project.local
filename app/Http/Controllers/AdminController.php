@@ -9,13 +9,7 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $stats = [
-            'users_count' => User::count(),
-            'posts_count' => \App\Models\Post::count(),
-            'categories_count' => \App\Models\Category::count()
-        ];
-        
-        return view('dashboard.home', compact('stats'));
+        return view('dashboard.home');
     }
 
     public function usersIndex()

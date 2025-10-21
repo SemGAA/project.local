@@ -1,50 +1,38 @@
 <x-layout title="Панель управления">
     <div class="space-y-6">
-        <div class="text-xl font-medium">Панель управления</div>
+        <div class="text-2xl font-bold text-gray-800">Панель управления</div>
         
-        <!-- Статистика -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white border border-gray-300 p-4">
-                <div class="text-2xl font-bold text-gray-800">{{ $stats['users_count'] }}</div>
-                <div class="text-sm text-gray-600">Пользователей</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @if(Auth::user()->is_admin)
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <div class="text-lg font-semibold text-blue-800">Администратор</div>
+                <div class="text-sm text-blue-600 mt-2">У вас есть полный доступ к системе</div>
             </div>
-            <div class="bg-white border border-gray-300 p-4">
-                <div class="text-2xl font-bold text-gray-800">{{ $stats['posts_count'] }}</div>
-                <div class="text-sm text-gray-600">Постов</div>
-            </div>
-            <div class="bg-white border border-gray-300 p-4">
-                <div class="text-2xl font-bold text-gray-800">{{ $stats['categories_count'] }}</div>
-                <div class="text-sm text-gray-600">Категорий</div>
+            @endif
+            
+            <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+                <div class="text-lg font-semibold text-gray-800">Быстрые действия</div>
+                <div class="mt-4 space-y-2">
+                    <a href="{{ route('dashboard.posts.index') }}" class="block text-blue-600 hover:text-blue-800 text-sm">
+                        📝 Мои посты
+                    </a>
+                    <a href="{{ route('dashboard.posts.create') }}" class="block text-blue-600 hover:text-blue-800 text-sm">
+                        ✨ Создать пост
+                    </a>
+                    @if(Auth::user()->is_admin)
+                    <a href="{{ route('dashboard.categories.index') }}" class="block text-blue-600 hover:text-blue-800 text-sm">
+                        📂 Управление категориями
+                    </a>
+                    <a href="{{ route('dashboard.users.index') }}" class="block text-blue-600 hover:text-blue-800 text-sm">
+                        👥 Управление пользователями
+                    </a>
+                    @endif
+                </div>
             </div>
         </div>
         
-        <!-- Быстрые действия -->
-        <div class="bg-white border border-gray-300 p-4">
-            <div class="text-sm font-medium mb-3">Быстрые действия</div>
-            <div class="flex flex-wrap gap-3">
-                @if(Auth::user()->is_admin)
-                    <a href="{{ route('dashboard.users.index') }}" 
-                       class="bg-gray-800 text-white px-4 py-2 text-sm">
-                        Управление пользователями
-                    </a>
-                    <a href="{{ route('dashboard.categories.index') }}" 
-                       class="bg-gray-800 text-white px-4 py-2 text-sm">
-                        Управление категориями
-                    </a>
-                @endif
-                <a href="{{ route('dashboard.posts.index') }}" 
-                   class="bg-gray-800 text-white px-4 py-2 text-sm">
-                    Мои посты
-                </a>
-                <a href="{{ route('dashboard.posts.create') }}" 
-                   class="bg-green-600 text-white px-4 py-2 text-sm">
-                    Создать пост
-                </a>
-            </div>
-        </div>
-        
-        <div>
-            <a href="{{ route('home') }}" class="text-sm underline">На главную</a>
+        <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+            <div class="text-sm text-gray-600">Добро пожаловать в систему управления контентом</div>
         </div>
     </div>
 </x-layout>

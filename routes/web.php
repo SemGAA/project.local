@@ -17,7 +17,7 @@ Route::get('register',[UserController::class,'registerIndex'])->name('registerIn
 Route::post('register',[UserController::class,'register'])->name('register');
 
 Route::middleware('auth')->group(function(){
-    Route::get('logout',[UserController::class,'logout'])->name('logout');
+    Route::post('logout',[UserController::class,'logout'])->name('logout'); // ИСПРАВЛЕНО: POST вместо GET
     Route::get('dashboard', [AdminController::class, 'index'])->name('dashboard.home');
     
     // Посты (доступны всем авторизованным пользователям)
